@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Twin AI — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000'/><polygon points='25,20 72,20 65,35 25,35' fill='%23fff'/><polygon points='25,42 65,42 58,57 25,57' fill='%23fff'/><polygon points='25,64 70,64 63,79 25,79' fill='%23fff'/></svg>"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --black:#000;--white:#fff;
+      --g1:#0a0a0a;--g2:#111;--g3:#1a1a1a;--g4:#222;--g5:#2e2e2e;
+      --g6:#444;--g7:#666;--g8:#888;--g9:#aaa;--g10:#ccc;
+      --border:1px solid rgba(255,255,255,.08);
+      --border-s:1px solid rgba(255,255,255,.18);
+      --tr:.25s cubic-bezier(.4,0,.2,1);
+      --font:'Space Grotesk',sans-serif;
+      --font-h:'Syne',sans-serif;
+      --font-m:'JetBrains Mono',monospace;
+    }
+    html,body{height:100%;font-family:var(--font);background:var(--black);color:var(--white);overflow:hidden}
+    #bg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.4}
+    .noise{position:fixed;inset:0;z-index:1;pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E")}
+    .grid{position:fixed;inset:0;z-index:1;pointer-events:none;
+      background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+      background-size:80px 80px;mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%)}
+ 
+    .page{position:relative;z-index:2;height:100vh;display:flex}
+ 
+    /* ══ LEFT ══ */
+    .left-panel{width:52%;display:flex;align-items:center;justify-content:center;padding:60px;border-right:var(--border)}
+    .left-inner{max-width:420px;width:100%}
+ 
+    .big-logo{display:flex;align-items:center;gap:16px;margin-bottom:52px}
+    .big-logo svg{width:46px;height:46px;flex-shrink:0;border:var(--border-s)}
+    .big-logo-text{font-family:var(--font-h);font-size:26px;font-weight:800}
+    .big-logo-text span{color:var(--g7)}
+ 
+    .signin-title{font-family:var(--font-h);font-size:clamp(26px,3.5vw,40px);font-weight:800;line-height:1.1;margin-bottom:10px}
+    .signin-sub{font-size:14px;color:var(--g7);margin-bottom:36px;line-height:1.6}
+ 
+    /* ── Social login grid ── */
+    .social-grid{
+      display:grid;grid-template-columns:1fr 1fr;
+      gap:10px;margin-bottom:20px;
+    }
+    .social-btn{
+      display:flex;align-items:center;justify-content:center;gap:9px;
+      padding:12px 14px;
+      border:var(--border-s);background:var(--g2);
+      color:var(--white);font-size:13px;font-weight:500;
+      transition:var(--tr);cursor:pointer;position:relative;overflow:hidden;
+    }
+    .social-btn:hover{background:var(--g3);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
+    .social-btn span{font-family:var(--font);font-size:13px}
+ 
+    /* Provider modal */
+    .p-overlay{
+      position:fixed;inset:0;z-index:9999;
+      background:rgba(0,0,0,.85);backdrop-filter:blur(8px);
+      display:none;align-items:center;justify-content:center;
+    }
+    .p-overlay.show{display:flex}
+    .p-modal{
+      width:380px;max-width:92vw;
+      background:#fff;color:#000;border-radius:12px;overflow:hidden;
+      animation:modalPop .25s cubic-bezier(.4,0,.2,1);
+      box-shadow:0 24px 80px rgba(0,0,0,.8);
+    }
+    .pm-head{
+      padding:28px 28px 20px;border-bottom:1px solid #f0f0f0;
+      display:flex;flex-direction:column;align-items:center;gap:12px;
+    }
+    .pm-icon{
+      width:52px;height:52px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;font-size:24px;
+    }
+    .pm-icon.apple{background:#000;color:#fff}
+    .pm-icon.facebook{background:#1877F2;color:#fff}
+    .pm-icon.github{background:#24292e;color:#fff}
+    .pm-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#202124;text-align:center}
+    .pm-sub{font-size:12px;color:#5f6368;text-align:center;line-height:1.5}
+ 
+    .pm-saved{padding:6px 0}
+    .pm-acc{
+      display:flex;align-items:center;gap:12px;padding:11px 22px;
+      cursor:pointer;transition:background .15s;
+    }
+    .pm-acc:hover{background:#f8f9fa}
+    .pm-acc.active{background:#e8f0fe}
+    .pm-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex-shrink:0}
+    .pm-name{font-size:14px;font-weight:500;color:#202124}
+    .pm-email{font-size:12px;color:#5f6368}
+    .pm-check{margin-left:auto;color:#1a73e8;font-size:13px;display:none}
+    .pm-acc.active .pm-check{display:block}
+ 
+    .pm-add{
+      display:flex;align-items:center;gap:12px;padding:11px 22px;
+      cursor:pointer;color:#1a73e8;font-size:13px;font-weight:500;
+      transition:background .15s;
+    }
+    .pm-add:hover{background:#f8f9fa}
+    .pm-add-icon{width:38px;height:38px;border-radius:50%;border:2px dashed #dadce0;
+      display:flex;align-items:center;justify-content:center;font-size:14px;color:#5f6368}
+ 
+    .pm-form{padding:14px 22px 6px;display:none;border-top:1px solid #f0f0f0}
+    .pm-form.show{display:block}
+    .pm-ig{margin-bottom:12px}
+    .pm-lbl{font-size:10px;font-weight:600;color:#5f6368;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;display:block;font-family:'JetBrains Mono',monospace}
+    .pm-inp{width:100%;padding:10px 12px;border:1.5px solid #dadce0;border-radius:4px;
+      font-family:'Space Grotesk',sans-serif;font-size:14px;color:#202124;outline:none;transition:.2s}
+    .pm-inp:focus{border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.1)}
+    .pm-inp::placeholder{color:#bdc1c6}
+    .pm-err{font-size:11px;color:#ff6666;margin-top:4px;display:none}
+ 
+    .pm-btns{display:flex;justify-content:flex-end;gap:8px;padding:12px 22px 18px}
+    .pm-cancel{padding:9px 18px;border-radius:4px;border:none;background:transparent;
+      color:#5f6368;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+    .pm-cancel:hover{background:#f1f3f4}
+    .pm-confirm{padding:9px 18px;border-radius:4px;border:none;
+      background:#000;color:#fff;
+      font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;
+      cursor:pointer;transition:.2s;display:flex;align-items:center;gap:7px}
+    .pm-confirm.apple{background:#000}
+    .pm-confirm.facebook{background:#1877F2}
+    .pm-confirm.github{background:#24292e}
+    .pm-confirm:hover{opacity:.85;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .pm-confirm:disabled{opacity:.5;cursor:not-allowed}
+    .pm-spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);
+      border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+ 
+    .divider{display:flex;align-items:center;gap:12px;margin-bottom:20px;
+      font-size:11px;color:var(--g6);font-family:var(--font-m);letter-spacing:.1em}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
+ 
+    .form-group{margin-bottom:14px;position:relative}
+    .form-label{display:block;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+      color:var(--g6);margin-bottom:7px;font-family:var(--font-m)}
+    .form-input{width:100%;padding:12px 44px 12px 14px;background:rgba(255,255,255,.04);
+      border:var(--border);color:var(--white);font-family:var(--font);font-size:14px;
+      outline:none;transition:var(--tr)}
+    .form-input::placeholder{color:var(--g6)}
+    .form-input:focus{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.07)}
+    .input-icon{position:absolute;right:14px;top:36px;color:var(--g6);font-size:13px;pointer-events:none}
+    .pw-toggle{position:absolute;right:14px;top:36px;color:var(--g6);font-size:13px;
+      background:none;border:none;cursor:pointer;transition:var(--tr);padding:0}
+    .pw-toggle:hover{color:var(--white)}
+ 
+    .form-error{font-size:11px;color:#ff8080;margin-top:5px;display:none}
+    .form-error.show{display:block}
+ 
+    .btn-submit{width:100%;padding:13px;margin-top:6px;background:var(--white);color:var(--black);
+      font-family:var(--font-h);font-size:14px;font-weight:700;letter-spacing:.03em;
+      transition:var(--tr);cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:8px}
+    .btn-submit:hover{background:#e5e5e5;transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,255,255,.15)}
+    .btn-submit:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .btn-spin{width:15px;height:15px;border:2px solid rgba(0,0,0,.2);border-top-color:#000;
+      border-radius:50%;animation:spin .7s linear infinite;display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+ 
+    .form-foot{display:flex;justify-content:space-between;margin-top:18px;font-size:12px;color:var(--g7)}
+    .form-foot a{color:var(--g9);text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:var(--tr)}
+    .form-foot a:hover{color:var(--white)}
+    .toggle-row{text-align:center;margin-top:24px;font-size:12px;color:var(--g7)}
+    .toggle-row button{color:var(--white);font-weight:600;text-decoration:underline;
+      text-underline-offset:3px;font-size:12px;font-family:var(--font);cursor:pointer;background:none;border:none}
+ 
+    /* ══ GOOGLE MODAL ══ */
+    .g-overlay{
+      position:fixed;inset:0;z-index:9999;
+      background:rgba(0,0,0,.85);backdrop-filter:blur(8px);
+      display:none;align-items:center;justify-content:center;
+      animation:fadeIn .2s ease;
+    }
+    .g-overlay.show{display:flex}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+ 
+    .g-modal{
+      width:400px;max-width:90vw;
+      background:#fff;color:#000;
+      border-radius:12px;
+      overflow:hidden;
+      animation:modalPop .25s cubic-bezier(.4,0,.2,1);
+      box-shadow:0 24px 80px rgba(0,0,0,.8);
+    }
+    @keyframes modalPop{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+ 
+    /* Google modal header */
+    .gm-head{
+      padding:28px 32px 20px;
+      border-bottom:1px solid #f0f0f0;
+      display:flex;flex-direction:column;align-items:center;
+    }
+    /* Google "G" logo */
+    .gm-glogo{
+      width:40px;height:40px;margin-bottom:14px;
+    }
+    .gm-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#202124;margin-bottom:4px;text-align:center}
+    .gm-sub{font-size:13px;color:#5f6368;text-align:center;line-height:1.5}
+ 
+    /* Saved accounts list */
+    .gm-accounts{padding:8px 0}
+    .gm-acc-item{
+      display:flex;align-items:center;gap:14px;
+      padding:12px 24px;cursor:pointer;
+      transition:background .15s ease;
+      position:relative;
+    }
+    .gm-acc-item:hover{background:#f8f9fa}
+    .gm-acc-av{
+      width:40px;height:40px;border-radius:50%;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;font-size:16px;color:#fff;
+    }
+    .gm-acc-info{flex:1;min-width:0}
+    .gm-acc-name{font-size:14px;font-weight:500;color:#202124}
+    .gm-acc-email{font-size:12px;color:#5f6368;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .gm-acc-check{color:#1a73e8;font-size:14px;display:none}
+    .gm-acc-item.active .gm-acc-check{display:block}
+    .gm-acc-item.active{background:#e8f0fe}
+ 
+    .gm-sep{height:1px;background:#f0f0f0;margin:4px 0}
+ 
+    /* Add account row */
+    .gm-add-acc{
+      display:flex;align-items:center;gap:14px;
+      padding:12px 24px;cursor:pointer;
+      transition:background .15s ease;
+      color:#1a73e8;font-size:14px;font-weight:500;
+    }
+    .gm-add-acc:hover{background:#f8f9fa}
+    .gm-add-acc i{width:40px;height:40px;border-radius:50%;border:2px dashed #dadce0;
+      display:flex;align-items:center;justify-content:center;font-size:16px;color:#5f6368}
+ 
+    /* New account form inside modal */
+    .gm-new-form{
+      padding:16px 24px 8px;
+      display:none;
+      border-top:1px solid #f0f0f0;
+    }
+    .gm-new-form.show{display:block}
+    .gm-input-group{margin-bottom:14px}
+    .gm-input-label{font-size:11px;font-weight:600;color:#5f6368;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;display:block;font-family:'JetBrains Mono',monospace}
+    .gm-input{width:100%;padding:10px 14px;border:1.5px solid #dadce0;border-radius:4px;
+      font-family:'Space Grotesk',sans-serif;font-size:14px;color:#202124;outline:none;
+      transition:.2s ease;background:#fff}
+    .gm-input:focus{border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.12)}
+    .gm-input::placeholder{color:#bdc1c6}
+ 
+    .gm-modal-btns{display:flex;justify-content:flex-end;gap:8px;padding:12px 24px 20px}
+    .gm-btn-cancel{
+      padding:9px 20px;border-radius:4px;border:none;background:transparent;
+      color:#5f6368;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;
+      cursor:pointer;transition:.15s ease;
+    }
+    .gm-btn-cancel:hover{background:#f1f3f4;color:#202124}
+    .gm-btn-confirm{
+      padding:9px 20px;border-radius:4px;border:none;
+      background:#1a73e8;color:#fff;
+      font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;
+      cursor:pointer;transition:.15s ease;display:flex;align-items:center;gap:7px;
+    }
+    .gm-btn-confirm:hover{background:#1557b0;box-shadow:0 2px 8px rgba(26,115,232,.4)}
+    .gm-btn-confirm:disabled{opacity:.5;cursor:not-allowed}
+    .gm-btn-spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);
+      border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+ 
+    .gm-footer{
+      padding:14px 24px;background:#f8f9fa;border-top:1px solid #f0f0f0;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .gm-footer a{font-size:12px;color:#1a73e8;cursor:pointer;text-decoration:none}
+    .gm-footer a:hover{text-decoration:underline}
+    .gm-privacy{display:flex;gap:16px}
+ 
+    /* ══ RIGHT ══ */
+    .right-panel{width:48%;display:flex;align-items:center;justify-content:center;padding:60px;position:relative;overflow:hidden}
+    .right-inner{max-width:360px;width:100%}
+    .hero-e{display:flex;align-items:center;justify-content:center;margin-bottom:44px;animation:float 5s ease-in-out infinite}
+    .hero-e svg{width:96px;height:96px}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+ 
+    .feat-list{display:flex;flex-direction:column;gap:16px}
+    .feat-item{display:flex;align-items:flex-start;gap:12px;padding:16px;
+      border:var(--border);background:rgba(255,255,255,.02);transition:var(--tr)}
+    .feat-item:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.15)}
+    .feat-icon{width:36px;height:36px;flex-shrink:0;background:var(--white);color:var(--black);
+      display:flex;align-items:center;justify-content:center;font-size:15px}
+    .feat-text h4{font-family:var(--font-h);font-size:13px;font-weight:700;margin-bottom:3px}
+    .feat-text p{font-size:12px;color:var(--g7);line-height:1.5}
+ 
+    .orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+    .orb-1{width:280px;height:280px;background:rgba(255,255,255,.04);top:-60px;right:-60px}
+    .orb-2{width:180px;height:180px;background:rgba(255,255,255,.03);bottom:-40px;left:-30px}
+ 
+    /* Toast */
+    .toast{position:fixed;top:20px;right:20px;z-index:99999;
+      display:none;align-items:center;gap:10px;
+      padding:13px 18px;font-weight:600;font-size:13px;
+      animation:slideIn .3s ease;
+    }
+    .toast.show{display:flex}
+    .toast.ok{background:#fff;color:#000}
+    .toast.err{background:#ff4444;color:#fff}
+    @keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+ 
+    /* Responsive */
+    @media(max-width:860px){
+      .right-panel{display:none}
+      .left-panel{width:100%;padding:32px 20px;align-items:flex-start;padding-top:60px}
+      html,body{overflow-y:auto}
+    }
+ 
+    /* fade-up */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    .fu{opacity:0;animation:fadeUp .6s ease forwards}
+    .d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+    .d4{animation-delay:.4s}.d5{animation-delay:.5s}
+ 
+    /* Avatar color palette */
+    .av-0{background:#e53935}.av-1{background:#8e24aa}.av-2{background:#1e88e5}
+    .av-3{background:#00897b}.av-4{background:#f4511e}.av-5{background:#0288d1}
+    .av-6{background:#5e35b1}.av-7{background:#43a047}
+  </style>
+</head>
+<body>
+ 
+<canvas id="bg-canvas"></canvas>
+<div class="noise"></div>
+<div class="grid"></div>
+ 
+<!-- Toast -->
+<div class="toast" id="toast"><i id="toastIcon" class="fa-solid fa-check"></i><span id="toastMsg"></span></div>
+ 
+<!-- ══ GOOGLE MODAL ══ -->
+<div class="g-overlay" id="gOverlay">
+  <div class="g-modal">
+ 
+    <!-- Header -->
+    <div class="gm-head">
+      <!-- Real Google "G" logo -->
+      <svg class="gm-glogo" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <path d="M39.2 20.45c0-1.37-.11-2.69-.33-3.97H20v7.52h10.8c-.47 2.51-1.87 4.63-3.98 6.05v5.03h6.44c3.77-3.47 5.94-8.58 5.94-14.63z" fill="#4285F4"/>
+        <path d="M20 40c5.42 0 9.96-1.8 13.28-4.87l-6.44-5.03c-1.79 1.2-4.08 1.91-6.84 1.91-5.26 0-9.72-3.55-11.31-8.33H2.05v5.19C5.35 35.55 12.15 40 20 40z" fill="#34A853"/>
+        <path d="M8.69 23.68A12.06 12.06 0 0 1 8.07 20c0-1.27.22-2.5.62-3.68V11.13H2.05A19.99 19.99 0 0 0 0 20c0 3.22.77 6.27 2.05 8.87l6.64-5.19z" fill="#FBBC05"/>
+        <path d="M20 7.95c2.97 0 5.63 1.02 7.72 3.02l5.79-5.79C29.95 1.98 25.41 0 20 0 12.15 0 5.35 4.45 2.05 11.13l6.64 5.19C10.28 11.5 14.74 7.95 20 7.95z" fill="#EA4335"/>
+      </svg>
+      <div class="gm-title">Sign in with Google</div>
+      <div class="gm-sub">Choose an account to continue to<br/><strong>Twin AI</strong></div>
+    </div>
+ 
+    <!-- Saved accounts list -->
+    <div id="gmAccountsList"></div>
+ 
+    <div class="gm-sep" id="gmSep"></div>
+ 
+    <!-- Add new account row -->
+    <div class="gm-add-acc" id="gmAddBtn" onclick="showNewAccountForm()">
+      <i class="fa-solid fa-plus" style="width:40px;height:40px;border-radius:50%;border:2px dashed #dadce0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#5f6368"></i>
+      Use another account
+    </div>
+ 
+    <!-- New account form -->
+    <div class="gm-new-form" id="gmNewForm">
+      <div class="gm-input-group">
+        <label class="gm-input-label">Full Name</label>
+        <input type="text" class="gm-input" id="gmName" placeholder="e.g. Engjell Krasniqi"/>
+      </div>
+      <div class="gm-input-group">
+        <label class="gm-input-label">Gmail Address</label>
+        <input type="email" class="gm-input" id="gmEmail" placeholder="yourname@gmail.com" oninput="validateGmInput()"/>
+        <div style="font-size:11px;color:#ff6666;margin-top:4px;display:none" id="gmEmailErr">Please enter a valid email address.</div>
+      </div>
+    </div>
+ 
+    <div class="gm-modal-btns">
+      <button class="gm-btn-cancel" onclick="closeGoogleModal()">Cancel</button>
+      <button class="gm-btn-confirm" id="gmConfirmBtn" onclick="confirmGoogle()">
+        <div class="gm-btn-spin" id="gmSpin"></div>
+        <span id="gmBtnLabel">Sign in</span>
+      </button>
+    </div>
+ 
+    <div class="gm-footer">
+      <div class="gm-privacy">
+        <a>Privacy Policy</a>
+        <a>Terms of Service</a>
+      </div>
+      <a onclick="closeGoogleModal()">Cancel</a>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══ MAIN PAGE ══ -->
+<div class="page">
+ 
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="left-inner">
+ 
+      <div class="big-logo fu d1">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="60" height="60" fill="#000"/>
+          <polygon points="10,10 46,10 41,20 10,20" fill="#fff"/>
+          <polygon points="10,24 40,24 35,34 10,34" fill="#fff"/>
+          <polygon points="10,38 44,38 39,48 10,48" fill="#fff"/>
+        </svg>
+        <div class="big-logo-text">Twin <span>AI</span></div>
+      </div>
+ 
+      <h1 class="signin-title fu d2" id="formTitle">Welcome back</h1>
+      <p class="signin-sub fu d3" id="formSub">Sign in to continue with your AI technology assistant.</p>
+ 
+      <!-- Social login buttons -->
+      <div class="social-grid fu d3">
+        <!-- Google -->
+        <button class="social-btn s-google" onclick="openGoogleModal()" title="Continue with Google">
+          <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          <span>Google</span>
+        </button>
+ 
+        <!-- Apple -->
+        <button class="social-btn s-apple" onclick="openProviderModal('apple')" title="Continue with Apple">
+          <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+          </svg>
+          <span>Apple</span>
+        </button>
+ 
+        <!-- Facebook -->
+        <button class="social-btn s-facebook" onclick="openProviderModal('facebook')" title="Continue with Facebook">
+          <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="#1877F2"/>
+          </svg>
+          <span>Facebook</span>
+        </button>
+ 
+        <!-- GitHub -->
+        <button class="social-btn s-github" onclick="openProviderModal('github')" title="Continue with GitHub">
+          <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+            <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+          </svg>
+          <span>GitHub</span>
+        </button>
+      </div>
+ 
+      <div class="divider fu d3">OR CONTINUE WITH EMAIL</div>
+ 
+      <!-- Email form -->
+      <form id="authForm" onsubmit="handleSubmit(event)">
+        <div class="form-group fu d3" id="nameGroup" style="display:none">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="nameInput" placeholder="Your name"/>
+          <i class="fa-solid fa-user input-icon"></i>
+        </div>
+        <div class="form-group fu d4">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="emailInput" placeholder="you@example.com" required/>
+          <i class="fa-solid fa-envelope input-icon"></i>
+          <div class="form-error" id="emailError">Please enter a valid email address.</div>
+        </div>
+        <div class="form-group fu d4">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="pwInput" placeholder="••••••••" required/>
+          <button type="button" class="pw-toggle" onclick="togglePw()">
+            <i class="fa-solid fa-eye" id="pwEye"></i>
+          </button>
+          <div class="form-error" id="pwError">Password must be at least 6 characters.</div>
+        </div>
+        <div class="form-group fu d4" id="confirmGroup" style="display:none">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" class="form-input" id="confirmInput" placeholder="••••••••"/>
+          <div class="form-error" id="confirmError">Passwords do not match.</div>
+        </div>
+ 
+        <button type="submit" class="btn-submit fu d5" id="submitBtn">
+          <div class="btn-spin" id="btnSpin"></div>
+          <span id="btnLabel">Sign In</span>
+        </button>
+ 
+        <div class="form-foot fu d5">
+          <span id="footLeft">No account? <a onclick="toggleMode()">Sign up free</a></span>
+          <a id="forgotLink" onclick="handleForgot()">Forgot password?</a>
+        </div>
+      </form>
+ 
+      <div class="toggle-row fu d5" id="toggleNote" style="display:none">
+        Already have an account? <button onclick="toggleMode()">Sign In</button>
+      </div>
+ 
+    </div>
+  </div>
+ 
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="right-inner">
+      <div class="hero-e fu d2">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="120" height="120" fill="#000"/>
+          <polygon points="20,22 92,22 82,42 20,42" fill="#fff"/>
+          <polygon points="20,50 80,50 70,70 20,70" fill="#fff"/>
+          <polygon points="20,78 88,78 78,98 20,98" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="feat-list">
+        <div class="feat-item fu d2">
+          <div class="feat-icon"><i class="fa-solid fa-brain"></i></div>
+          <div class="feat-text">
+            <h4>AI Technology Expert</h4>
+            <p>10 tech domains — coding, AI, F1, crypto, cybersecurity & more.</p>
+          </div>
+        </div>
+        <div class="feat-item fu d3">
+          <div class="feat-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <div class="feat-text">
+            <h4>Persistent Chat History</h4>
+            <p>Your conversations saved and accessible across all sessions.</p>
+          </div>
+        </div>
+        <div class="feat-item fu d4">
+          <div class="feat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="feat-text">
+            <h4>Secure & Private</h4>
+            <p>Zero tracking, zero ads. Your data stays on your device.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+</div>
+ 
+<script>
+// ── Platform account storage keys ────────────────
+const PLATFORM_ACCOUNTS_KEY = 'twin_platform_accounts'; // all saved accounts
+const ACTIVE_USER_KEY       = 'twin_user';               // current session
+ 
+// ── Redirect if already signed in ────────────────
+if (localStorage.getItem(ACTIVE_USER_KEY)) {
+  window.location.href = 'index.html';
+}
+ 
+// ── Avatar color by index ─────────────────────────
+const AV_COLORS = ['#e53935','#8e24aa','#1e88e5','#00897b','#f4511e','#0288d1','#5e35b1','#43a047'];
+function avColor(i){ return AV_COLORS[i % AV_COLORS.length]; }
+ 
+// ── Get all saved platform accounts ──────────────
+function getPlatformAccounts(){
+  try { return JSON.parse(localStorage.getItem(PLATFORM_ACCOUNTS_KEY) || '[]'); }
+  catch(e){ return []; }
+}
+ 
+function savePlatformAccount(user){
+  const accounts = getPlatformAccounts();
+  // Check if already exists (by email)
+  const idx = accounts.findIndex(a => a.email === user.email);
+  if(idx > -1){
+    accounts[idx] = { ...accounts[idx], ...user, lastUsed: new Date().toISOString() };
+  } else {
+    user.id       = 'acc_' + Date.now();
+    user.addedAt  = new Date().toISOString();
+    user.lastUsed = new Date().toISOString();
+    user.colorIdx = accounts.length;
+    accounts.push(user);
+  }
+  localStorage.setItem(PLATFORM_ACCOUNTS_KEY, JSON.stringify(accounts));
+  return accounts.find(a => a.email === user.email);
+}
+ 
+// ── Sign in with a saved account ─────────────────
+function signInWithAccount(account){
+  account.lastUsed = new Date().toISOString();
+  // Update lastUsed in platform accounts
+  const accounts = getPlatformAccounts();
+  const idx = accounts.findIndex(a => a.email === account.email);
+  if(idx > -1){ accounts[idx] = account; localStorage.setItem(PLATFORM_ACCOUNTS_KEY, JSON.stringify(accounts)); }
+ 
+  localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(account));
+  showToast(`Welcome back, ${account.name.split(' ')[0]}! ✓`, false);
+  setTimeout(() => window.location.href = 'index.html', 900);
+}
+ 
+// ── Canvas particles ──────────────────────────────
+(function(){
+  const c = document.getElementById('bg-canvas');
+  const ctx = c.getContext('2d');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const pts = Array.from({length:70}, () => ({
+    x: Math.random()*c.width, y: Math.random()*c.height,
+    vx: (Math.random()-.5)*.25, vy: (Math.random()-.5)*.25,
+    r: Math.random()*1.2+.3
+  }));
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.sqrt(dx*dx+dy*dy);
+      if(d<100){ ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+        ctx.strokeStyle=`rgba(255,255,255,${.05*(1-d/100)})`;ctx.lineWidth=.4;ctx.stroke(); }
+    }
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>c.width) p.vx*=-1;
+      if(p.y<0||p.y>c.height) p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,.2)';ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+  window.addEventListener('resize',()=>{ c.width=window.innerWidth; c.height=window.innerHeight; });
+})();
+ 
+// ── Toast ─────────────────────────────────────────
+function showToast(msg, isErr=false){
+  const el  = document.getElementById('toast');
+  const ico = document.getElementById('toastIcon');
+  const txt = document.getElementById('toastMsg');
+  txt.textContent = msg;
+  el.className    = 'toast show ' + (isErr ? 'err' : 'ok');
+  ico.className   = isErr ? 'fa-solid fa-xmark' : 'fa-solid fa-check';
+  setTimeout(()=>el.classList.remove('show'), 3200);
+}
+ 
+// ══ GOOGLE MODAL ══════════════════════════════════
+let selectedAccount = null;  // account chosen from list
+ 
+function openGoogleModal(){
+  selectedAccount = null;
+  renderGoogleAccounts();
+  document.getElementById('gmNewForm').classList.remove('show');
+  document.getElementById('gmName').value  = '';
+  document.getElementById('gmEmail').value = '';
+  document.getElementById('gmEmailErr').style.display = 'none';
+  document.getElementById('gmBtnLabel').textContent   = 'Sign in';
+  document.getElementById('gOverlay').classList.add('show');
+}
+ 
+function closeGoogleModal(){
+  document.getElementById('gOverlay').classList.remove('show');
+}
+ 
+function renderGoogleAccounts(){
+  const accounts = getPlatformAccounts().filter(a => a.provider === 'google');
+  const list     = document.getElementById('gmAccountsList');
+  const sep      = document.getElementById('gmSep');
+ 
+  if(accounts.length === 0){
+    list.innerHTML = '';
+    sep.style.display = 'none';
+    // Auto-show new account form if no accounts saved
+    document.getElementById('gmNewForm').classList.add('show');
+    return;
+  }
+ 
+  sep.style.display = '';
+  list.innerHTML = accounts.map((acc, i) => `
+    <div class="gm-acc-item" id="gmAcc_${i}" onclick="selectGoogleAcc(${i})">
+      <div class="gm-acc-av" style="background:${avColor(acc.colorIdx||i)}">${acc.avatar}</div>
+      <div class="gm-acc-info">
+        <div class="gm-acc-name">${acc.name}</div>
+        <div class="gm-acc-email">${acc.email}</div>
+      </div>
+      <i class="fa-solid fa-check gm-acc-check"></i>
+    </div>
+  `).join('');
+}
+ 
+function selectGoogleAcc(i){
+  // Deselect all
+  document.querySelectorAll('.gm-acc-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('gmAcc_' + i).classList.add('active');
+ 
+  const accounts = getPlatformAccounts().filter(a => a.provider === 'google');
+  selectedAccount = accounts[i];
+ 
+  // Hide new form if open
+  document.getElementById('gmNewForm').classList.remove('show');
+  document.getElementById('gmBtnLabel').textContent = `Continue as ${selectedAccount.name.split(' ')[0]}`;
+}
+ 
+function showNewAccountForm(){
+  // Deselect accounts
+  document.querySelectorAll('.gm-acc-item').forEach(el => el.classList.remove('active'));
+  selectedAccount = null;
+  document.getElementById('gmNewForm').classList.add('show');
+  document.getElementById('gmBtnLabel').textContent = 'Add account';
+  document.getElementById('gmName').focus();
+}
+ 
+function validateGmInput(){
+  const email = document.getElementById('gmEmail').value.trim();
+  const re    = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const err   = document.getElementById('gmEmailErr');
+  if(email && !re.test(email)){
+    err.style.display = 'block';
+  } else {
+    err.style.display = 'none';
+  }
+}
+ 
+function confirmGoogle(){
+  const btn   = document.getElementById('gmConfirmBtn');
+  const spin  = document.getElementById('gmSpin');
+  const label = document.getElementById('gmBtnLabel');
+ 
+  // If an existing account is selected — sign in
+  if(selectedAccount){
+    spin.style.display = 'inline-block';
+    btn.disabled       = true;
+    label.textContent  = 'Signing in...';
+    setTimeout(()=>{
+      closeGoogleModal();
+      signInWithAccount(selectedAccount);
+    }, 1200);
+    return;
+  }
+ 
+  // New account — validate first
+  const name  = document.getElementById('gmName').value.trim();
+  const email = document.getElementById('gmEmail').value.trim();
+  const re    = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ 
+  if(!name){ document.getElementById('gmName').focus(); showToast('Please enter your name.', true); return; }
+  if(!re.test(email)){ document.getElementById('gmEmailErr').style.display='block'; document.getElementById('gmEmail').focus(); return; }
+ 
+  spin.style.display = 'inline-block';
+  btn.disabled       = true;
+  label.textContent  = 'Adding account...';
+ 
+  setTimeout(()=>{
+    const accounts = getPlatformAccounts();
+    const newUser  = {
+      name:     name.charAt(0).toUpperCase() + name.slice(1),
+      email:    email,
+      avatar:   name.charAt(0).toUpperCase(),
+      provider: 'google',
+      colorIdx: accounts.length,
+    };
+    const saved = savePlatformAccount(newUser);
+    closeGoogleModal();
+    signInWithAccount(saved);
+  }, 1400);
+}
+ 
+// Close modal when clicking overlay
+document.getElementById('gOverlay').addEventListener('click', function(e){
+  if(e.target === this) closeGoogleModal();
+});
+ 
+// ══ EMAIL / SIGN UP FORM ══════════════════════════
+let isSignUp = false;
+ 
+function toggleMode(){
+  isSignUp = !isSignUp;
+  document.getElementById('formTitle').textContent   = isSignUp ? 'Create account'    : 'Welcome back';
+  document.getElementById('formSub').textContent     = isSignUp ? 'Join Twin AI — it\'s free.' : 'Sign in to continue with your AI technology assistant.';
+  document.getElementById('btnLabel').textContent    = isSignUp ? 'Create Account'    : 'Sign In';
+  document.getElementById('nameGroup').style.display    = isSignUp ? 'block' : 'none';
+  document.getElementById('confirmGroup').style.display = isSignUp ? 'block' : 'none';
+  document.getElementById('footLeft').style.display     = isSignUp ? 'none'  : '';
+  document.getElementById('forgotLink').style.display   = isSignUp ? 'none'  : '';
+  document.getElementById('toggleNote').style.display   = isSignUp ? 'block' : 'none';
+  document.querySelectorAll('.form-error').forEach(e => e.classList.remove('show'));
+}
+ 
+function togglePw(){
+  const inp = document.getElementById('pwInput');
+  const ico = document.getElementById('pwEye');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  ico.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+}
+ 
+function handleSubmit(e){
+  e.preventDefault();
+  let ok = true;
+  const email = document.getElementById('emailInput').value.trim();
+  const pw    = document.getElementById('pwInput').value;
+  const re    = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ 
+  if(!re.test(email)){ document.getElementById('emailError').classList.add('show'); ok=false; }
+  else document.getElementById('emailError').classList.remove('show');
+ 
+  if(pw.length < 6){ document.getElementById('pwError').classList.add('show'); ok=false; }
+  else document.getElementById('pwError').classList.remove('show');
+ 
+  if(isSignUp){
+    const confirm = document.getElementById('confirmInput').value;
+    if(pw !== confirm){ document.getElementById('confirmError').classList.add('show'); ok=false; }
+    else document.getElementById('confirmError').classList.remove('show');
+  }
+  if(!ok) return;
+ 
+  const btn  = document.getElementById('submitBtn');
+  const spin = document.getElementById('btnSpin');
+  const lbl  = document.getElementById('btnLabel');
+  btn.disabled = true;
+  spin.style.display = 'inline-block';
+  lbl.textContent = isSignUp ? 'Creating...' : 'Signing in...';
+ 
+  setTimeout(()=>{
+    const rawName = isSignUp
+      ? (document.getElementById('nameInput').value.trim() || email.split('@')[0])
+      : email.split('@')[0];
+    const name = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+    const accounts = getPlatformAccounts();
+ 
+    const newUser = {
+      name,
+      email,
+      avatar:   name.charAt(0).toUpperCase(),
+      provider: 'email',
+      colorIdx: accounts.length,
+    };
+    const saved = savePlatformAccount(newUser);
+    signInWithAccount(saved);
+  }, 1400);
+}
+ 
+function handleForgot(){
+  const email = document.getElementById('emailInput').value.trim();
+  if(!email){ showToast('Enter your email address first.', true); return; }
+  showToast(`Password reset link sent to ${email}`);
+}
+</script>
+<!-- ══ PROVIDER MODAL (Apple / Facebook / GitHub) ══ -->
+<div class="p-overlay" id="pOverlay">
+  <div class="p-modal">
+    <div class="pm-head">
+      <div class="pm-icon" id="pmIcon"><i id="pmIconI" class="fa-brands fa-apple"></i></div>
+      <div class="pm-title" id="pmTitle">Sign in with Apple</div>
+      <div class="pm-sub">Choose an account to continue to <strong>Twin AI</strong></div>
+    </div>
+    <div id="pmSavedList"></div>
+    <div class="pm-add" id="pmAddBtn" onclick="showProviderNewForm()">
+      <div class="pm-add-icon"><i class="fa-solid fa-plus"></i></div>
+      Use another account
+    </div>
+    <div class="pm-form" id="pmForm">
+      <div class="pm-ig">
+        <label class="pm-lbl">Full Name</label>
+        <input type="text" class="pm-inp" id="pmName" placeholder="Your full name"/>
+      </div>
+      <div class="pm-ig">
+        <label class="pm-lbl" id="pmEmailLabel">Email Address</label>
+        <input type="email" class="pm-inp" id="pmEmail" placeholder="you@example.com" oninput="validatePmEmail()"/>
+        <div class="pm-err" id="pmEmailErr">Please enter a valid email.</div>
+      </div>
+    </div>
+    <div class="pm-btns">
+      <button class="pm-cancel" onclick="closeProviderModal()">Cancel</button>
+      <button class="pm-confirm" id="pmConfirmBtn" onclick="confirmProvider()">
+        <div class="pm-spin" id="pmSpin"></div>
+        <span id="pmBtnLabel">Sign in</span>
+      </button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+// ── Provider modal state ──────────────────────
+let currentProvider = null;
+let selectedProviderAcc = null;
+ 
+const PROVIDER_META = {
+  apple:    { label:'Apple',    icon:'fa-brands fa-apple',    color:'#000',     emailHint:'iCloud email (e.g. name@icloud.com)' },
+  facebook: { label:'Facebook', icon:'fa-brands fa-facebook', color:'#1877F2',  emailHint:'Facebook email address' },
+  github:   { label:'GitHub',   icon:'fa-brands fa-github',   color:'#24292e',  emailHint:'GitHub email address' },
+};
+ 
+function openProviderModal(provider){
+  currentProvider      = provider;
+  selectedProviderAcc  = null;
+  const meta = PROVIDER_META[provider];
+ 
+  // Set modal styling
+  document.getElementById('pmIcon').className   = 'pm-icon ' + provider;
+  document.getElementById('pmIconI').className  = meta.icon;
+  document.getElementById('pmTitle').textContent = 'Sign in with ' + meta.label;
+  document.getElementById('pmConfirmBtn').className = 'pm-confirm ' + provider;
+  document.getElementById('pmEmailLabel').textContent = meta.emailHint || 'Email Address';
+ 
+  // Reset
+  document.getElementById('pmForm').classList.remove('show');
+  document.getElementById('pmName').value  = '';
+  document.getElementById('pmEmail').value = '';
+  document.getElementById('pmEmailErr').style.display = 'none';
+  document.getElementById('pmBtnLabel').textContent   = 'Sign in';
+  document.getElementById('pmSpin').style.display     = 'none';
+  document.getElementById('pmConfirmBtn').disabled    = false;
+ 
+  renderProviderAccounts(provider);
+  document.getElementById('pOverlay').classList.add('show');
+}
+ 
+function closeProviderModal(){
+  document.getElementById('pOverlay').classList.remove('show');
+}
+ 
+function renderProviderAccounts(provider){
+  const accounts = getPlatformAccounts().filter(a => a.provider === provider);
+  const list     = document.getElementById('pmSavedList');
+ 
+  if(!accounts.length){
+    list.innerHTML = '';
+    document.getElementById('pmForm').classList.add('show');
+    return;
+  }
+ 
+  list.innerHTML = accounts.map((acc, i) => `
+    <div class="pm-acc" id="pmAcc_${i}" onclick="selectProviderAcc(${i})">
+      <div class="pm-av" style="background:${avColor(acc.colorIdx||i)}">${acc.avatar}</div>
+      <div>
+        <div class="pm-name">${acc.name}</div>
+        <div class="pm-email">${acc.email}</div>
+      </div>
+      <i class="fa-solid fa-check pm-check"></i>
+    </div>`).join('');
+}
+ 
+function selectProviderAcc(i){
+  document.querySelectorAll('.pm-acc').forEach(el => el.classList.remove('active'));
+  document.getElementById('pmAcc_' + i).classList.add('active');
+  const accounts = getPlatformAccounts().filter(a => a.provider === currentProvider);
+  selectedProviderAcc = accounts[i];
+  document.getElementById('pmForm').classList.remove('show');
+  document.getElementById('pmBtnLabel').textContent = `Continue as ${selectedProviderAcc.name.split(' ')[0]}`;
+}
+ 
+function showProviderNewForm(){
+  document.querySelectorAll('.pm-acc').forEach(el => el.classList.remove('active'));
+  selectedProviderAcc = null;
+  document.getElementById('pmForm').classList.add('show');
+  document.getElementById('pmBtnLabel').textContent = 'Add account';
+  document.getElementById('pmName').focus();
+}
+ 
+function validatePmEmail(){
+  const v = document.getElementById('pmEmail').value.trim();
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  document.getElementById('pmEmailErr').style.display = (v && !re.test(v)) ? 'block' : 'none';
+}
+ 
+function confirmProvider(){
+  const btn  = document.getElementById('pmConfirmBtn');
+  const spin = document.getElementById('pmSpin');
+  const lbl  = document.getElementById('pmBtnLabel');
+ 
+  if(selectedProviderAcc){
+    spin.style.display = 'inline-block'; btn.disabled = true;
+    lbl.textContent = 'Signing in...';
+    setTimeout(()=>{ closeProviderModal(); signInWithAccount(selectedProviderAcc); }, 1200);
+    return;
+  }
+ 
+  const name  = document.getElementById('pmName').value.trim();
+  const email = document.getElementById('pmEmail').value.trim();
+  const re    = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ 
+  if(!name){ document.getElementById('pmName').focus(); showToast('Please enter your name.', true); return; }
+  if(!re.test(email)){ document.getElementById('pmEmailErr').style.display='block'; document.getElementById('pmEmail').focus(); return; }
+ 
+  spin.style.display = 'inline-block'; btn.disabled = true;
+  lbl.textContent = 'Adding account...';
+ 
+  setTimeout(()=>{
+    const allAccounts = getPlatformAccounts();
+    const newUser = {
+      name:     name.charAt(0).toUpperCase() + name.slice(1),
+      email,
+      avatar:   name.charAt(0).toUpperCase(),
+      provider: currentProvider,
+      colorIdx: allAccounts.length,
+    };
+    const saved = savePlatformAccount(newUser);
+    closeProviderModal();
+    signInWithAccount(saved);
+  }, 1400);
+}
+ 
+document.getElementById('pOverlay').addEventListener('click', function(e){
+  if(e.target === this) closeProviderModal();
+});
+</script>
+ 
+</body>
+</html>
+</html>
+</html>

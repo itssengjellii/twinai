@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twin AI — Technology Intelligence</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><text y='.9em' x='10' font-size='70'>🤖</text></svg>" />
+</head>
+<body>
+ 
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <canvas id="loader-canvas"></canvas>
+    <div class="loader-inner">
+      <div class="loader-logo-wrap">
+        <div class="loader-ring lr1"></div>
+        <div class="loader-ring lr2"></div>
+        <div class="loader-ring lr3"></div>
+        <!-- E logo centered -->
+        <div class="loader-elogo">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="10,12 46,12 41,22 10,22" fill="#fff"/>
+            <polygon points="10,26 40,26 35,36 10,36" fill="#fff"/>
+            <polygon points="10,40 44,40 39,50 10,50" fill="#fff"/>
+          </svg>
+        </div>
+      </div>
+      <div class="loader-brand">TWIN AI</div>
+      <div class="loader-msg" id="loaderMsg">Initializing...</div>
+      <div class="loader-track"><div class="loader-fill" id="loaderFill"></div></div>
+      <div class="loader-pct" id="loaderPct">0%</div>
+    </div>
+  </div>
+ 
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:22px;height:22px;flex-shrink:0">
+          <rect width="60" height="60" fill="#000"/>
+          <polygon points="10,10 46,10 41,20 10,20" fill="#fff"/>
+          <polygon points="10,24 40,24 35,34 10,34" fill="#fff"/>
+          <polygon points="10,38 44,38 39,48 10,48" fill="#fff"/>
+        </svg>
+        Twin AI
+      </div>
+      <button onclick="closeSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <nav class="sb-nav">
+      <a href="#hero"    onclick="closeSidebar()"><i class="fa-solid fa-house"></i> Home</a>
+      <a href="#chatbox" onclick="closeSidebar()"><i class="fa-solid fa-comments"></i> Chat</a>
+      <a href="#about"   onclick="closeSidebar()"><i class="fa-solid fa-circle-info"></i> About</a>
+      <a href="#topics"  onclick="closeSidebar()"><i class="fa-solid fa-layer-group"></i> Topics</a>
+    </nav>
+    <div class="sb-sep"></div>
+    <div class="sb-stats">
+      <div class="sb-row"><span>Status</span><span class="sb-on"><i class="fa-solid fa-circle"></i> Online</span></div>
+      <div class="sb-row"><span>Domain</span><span>Technology</span></div>
+      <div class="sb-row"><span>Model</span><span>GPT-4o</span></div>
+    </div>
+    <div class="sb-foot">© 2025 Twin AI</div>
+  </div>
+  <div id="sb-overlay" onclick="closeSidebar()"></div>
+ 
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <button class="burger" onclick="openSidebar()"><span></span><span></span><span></span></button>
+    <div class="nav-brand">
+      <!-- Custom E Logo -->
+      <svg class="e-logo" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="60" height="60" fill="#000"/>
+        <polygon points="10,10 46,10 41,20 10,20" fill="#fff"/>
+        <polygon points="10,24 40,24 35,34 10,34" fill="#fff"/>
+        <polygon points="10,38 44,38 39,48 10,48" fill="#fff"/>
+      </svg>
+      Twin <strong>AI</strong>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#chatbox">Chat</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#topics">Topics</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="nav-cta" onclick="document.getElementById('chatbox').scrollIntoView({behavior:'smooth'})">
+        <i class="fa-solid fa-robot"></i> Launch Chat
+      </button>
+      <!-- User Avatar -->
+      <div class="user-pill" id="userPill" onclick="toggleUserMenu()">
+        <div class="user-av" id="userAv">?</div>
+        <span class="user-name" id="userName">User</span>
+        <i class="fa-solid fa-chevron-down" id="userChevron"></i>
+      </div>
+      <!-- Dropdown -->
+      <div class="user-menu" id="userMenu">
+        <div class="um-head">
+          <div class="um-av" id="umAv">?</div>
+          <div>
+            <div class="um-name" id="umName">User</div>
+            <div class="um-email" id="umEmail">user@email.com</div>
+          </div>
+        </div>
+        <div class="um-sep"></div>
+        <button class="um-item" onclick="document.getElementById('chatbox').scrollIntoView({behavior:'smooth'});toggleUserMenu()">
+          <i class="fa-solid fa-comments"></i> Open Chat
+        </button>
+        <button class="um-item" onclick="openEditProfile()">
+          <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+        </button>
+        <button class="um-item" onclick="exportChat()">
+          <i class="fa-solid fa-download"></i> Export History
+        </button>
+        <div class="um-sep"></div>
+        <button class="um-item um-logout" onclick="signOut()">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </div>
+  </nav>
+ 
+  <!-- HERO -->
+  <section id="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-noise"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-content">
+      <div class="hero-tag fade-up d1"><i class="fa-solid fa-bolt"></i> Next-Generation AI</div>
+      <h1 class="hero-h1 fade-up d2">
+        Welcome to<br/>
+        <span class="stroke-text" data-text="Twin AI">Twin AI</span>
+      </h1>
+      <p class="hero-p fade-up d3">
+        Your futuristic AI assistant specialized exclusively in <em>technology</em>.<br/>
+        Ask anything — coding, AI, cybersecurity, gaming, robotics and more.
+      </p>
+      <div class="hero-btns fade-up d4">
+        <button class="btn-white" onclick="document.getElementById('chatbox').scrollIntoView({behavior:'smooth'})">
+          <i class="fa-solid fa-comments"></i> Start Chatting
+        </button>
+        <button class="btn-ghost" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">
+          <i class="fa-solid fa-arrow-down"></i> Learn More
+        </button>
+      </div>
+      <div class="hero-stats fade-up d5">
+        <div class="hstat"><span class="hstat-n" data-target="10">0</span><sup>+</sup><p>Tech Topics</p></div>
+        <div class="hstat-line"></div>
+        <div class="hstat"><span class="hstat-n" data-target="99">0</span><sup>%</sup><p>Accuracy</p></div>
+        <div class="hstat-line"></div>
+        <div class="hstat"><span class="hstat-n" data-target="24">0</span><sup>/7</sup><p>Available</p></div>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-bar"></div>
+      <span>SCROLL</span>
+    </div>
+  </section>
+ 
+  <!-- CHATBOX -->
+  <section id="chatbox">
+    <div class="sec-head reveal">
+      <div class="sec-tag"><i class="fa-solid fa-microchip"></i> Neural Interface</div>
+      <h2>Talk to <span class="wt">Twin AI</span></h2>
+      <p>Ask any technology question and get an expert response instantly.</p>
+    </div>
+ 
+    <div class="chat-wrap reveal">
+      <!-- Sidebar panel -->
+      <div class="chat-aside">
+        <div class="ca-title"><i class="fa-solid fa-clock-rotate-left"></i> History</div>
+        <div class="ca-list" id="historyList"><p class="no-hist">No saved chats yet.</p></div>
+        <button class="ca-clear" onclick="clearAllHistory()"><i class="fa-solid fa-trash"></i> Clear All</button>
+      </div>
+ 
+      <!-- Main panel -->
+      <div class="chat-panel">
+        <div class="chat-bar">
+          <div class="chat-bar-status">
+            <div class="dot-live"></div>
+            <span>Twin AI · Technology Expert</span>
+          </div>
+          <div class="chat-bar-btns">
+            <button class="cb" onclick="exportChat()" title="Export"><i class="fa-solid fa-download"></i></button>
+            <button class="cb" onclick="clearChat()" title="Clear"><i class="fa-solid fa-broom"></i></button>
+            <button class="cb" id="soundBtn" title="Sound"><i class="fa-solid fa-volume-high" id="soundIcon"></i></button>
+          </div>
+        </div>
+ 
+        <div class="chat-msgs" id="chatMessages">
+          <div class="msg-row ai">
+            <div class="msg-av"><i class="fa-solid fa-robot"></i></div>
+            <div class="msg-bub">
+              <div class="msg-who">Twin AI</div>
+              <div class="msg-txt">
+                Hello! 👋 I'm <strong>Twin AI</strong> — your technology intelligence assistant.<br/><br/>
+                I specialize in:<br/>
+                🖥️ Coding &amp; Web Dev &nbsp;|&nbsp; 🤖 AI &amp; Robotics<br/>
+                🏎️ F1 Technology &nbsp;|&nbsp; 🔒 Cybersecurity<br/>
+                🎮 Gaming &nbsp;|&nbsp; 💻 Hardware &amp; Software<br/>
+                ₿ Cryptocurrency &amp; Blockchain<br/><br/>
+                What would you like to explore?
+              </div>
+              <div class="msg-time">Just now</div>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="typing-row" id="typingRow" style="display:none">
+          <div class="msg-av"><i class="fa-solid fa-robot"></i></div>
+          <div class="typing-box"><span></span><span></span><span></span></div>
+          <span class="typing-lbl">Thinking...</span>
+        </div>
+ 
+        <div class="chat-input-zone">
+          <div class="input-wrap" id="inputWrap">
+            <textarea id="chatInput" placeholder="Ask about coding, AI, gaming, cybersecurity..." rows="1"
+              onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <div class="input-foot">
+              <span class="char-ct" id="charCount">0 / 500</span>
+              <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
+          </div>
+          <div class="quick-row">
+            <button class="qchip" onclick="quickAsk('What is artificial intelligence?')"><i class="fa-solid fa-brain"></i> AI</button>
+            <button class="qchip" onclick="quickAsk('Explain quantum computing')"><i class="fa-solid fa-atom"></i> Quantum</button>
+            <button class="qchip" onclick="quickAsk('How does F1 aerodynamics work?')"><i class="fa-solid fa-gauge-high"></i> F1 Tech</button>
+            <button class="qchip" onclick="quickAsk('What is cybersecurity?')"><i class="fa-solid fa-shield-halved"></i> Security</button>
+            <button class="qchip" onclick="quickAsk('Best programming languages 2025?')"><i class="fa-solid fa-code"></i> Coding</button>
+            <button class="qchip" onclick="quickAsk('Explain Bitcoin and blockchain technology')"><i class="fa-solid fa-bitcoin-sign"></i> Crypto</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- ABOUT -->
+  <section id="about">
+    <canvas id="about-canvas"></canvas>
+    <div class="container">
+      <div class="sec-head reveal">
+        <div class="sec-tag"><i class="fa-solid fa-circle-info"></i> About</div>
+        <h2>What is <span class="wt">Twin AI?</span></h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-vis reveal">
+          <div class="av-rings">
+            <div class="av-r r1"></div>
+            <div class="av-r r2"></div>
+            <div class="av-r r3"></div>
+            <div class="av-core"><i class="fa-solid fa-brain"></i></div>
+          </div>
+        </div>
+        <div class="about-txt reveal d2">
+          <h3>Specialized <span class="wt">Tech Intelligence</span></h3>
+          <p>Twin AI is a next-generation conversational assistant built exclusively for technology domains. Every response is crafted with deep technical precision across nine core technology verticals.</p>
+          <p>Powered by advanced language model architecture, it processes queries in real-time and delivers expert-level insights — from low-level hardware to cutting-edge AI research.</p>
+          <div class="about-feats">
+            <div class="af"><i class="fa-solid fa-check"></i> Real-time responses</div>
+            <div class="af"><i class="fa-solid fa-check"></i> Technology-only domain</div>
+            <div class="af"><i class="fa-solid fa-check"></i> Persistent chat history</div>
+            <div class="af"><i class="fa-solid fa-check"></i> Fully responsive design</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- TOPICS -->
+  <section id="topics">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div class="sec-tag"><i class="fa-solid fa-layer-group"></i> Expertise</div>
+        <h2>Technology <span class="wt">Topics</span></h2>
+        <p>Nine core domains covered with expert-level depth and precision.</p>
+      </div>
+      <div class="topics-grid">
+        <div class="tcard reveal d1" onclick="quickAskFromCard('Explain the latest trends in coding and programming languages')">
+          <div class="tc-num">01</div>
+          <div class="tc-icon"><i class="fa-solid fa-code"></i></div>
+          <h3>Coding</h3>
+          <p>Python, JavaScript, Rust, Go, TypeScript and modern programming paradigms.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div class="tcard reveal d2" onclick="quickAskFromCard('What are the latest advances in artificial intelligence?')">
+          <div class="tc-num">02</div>
+          <div class="tc-icon"><i class="fa-solid fa-brain"></i></div>
+          <h3>Artificial Intelligence</h3>
+          <p>Machine learning, neural networks, LLMs, computer vision and deep learning.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div class="tcard reveal d3" onclick="quickAskFromCard('How does Formula 1 technology work?')">
+          <div class="tc-num">03</div>
+          <div class="tc-icon"><i class="fa-solid fa-gauge-high"></i></div>
+          <h3>Formula 1 Tech</h3>
+          <p>Aerodynamics, hybrid power units, DRS, telemetry and simulation.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div class="tcard reveal d4" onclick="quickAskFromCard('What are the latest advances in computer hardware?')">
+          <div class="tc-num">04</div>
+          <div class="tc-icon"><i class="fa-solid fa-computer"></i></div>
+          <h3>Computers</h3>
+          <p>CPU/GPU architecture, memory, storage technology and PC building.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div class="tcard reveal d1" onclick="quickAskFromCard('What is the future of gaming technology?')">
+          <div class="tc-num">05</div>
+          <div class="tc-icon"><i class="fa-solid fa-gamepad"></i></div>
+          <h3>Gaming</h3>
+          <p>Game engines, ray tracing, VR/AR, cloud gaming and esports tech.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div class="tcard reveal d2" onclick="quickAskFromCard('How does cybersecurity protect systems?')">
+          <div class="tc-num">06</div>
+          <div class="tc-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3>Cyber Security</h3>
+          <p>Encryption, ethical hacking, zero-day exploits, network security.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div class="tcard reveal d3" onclick="quickAskFromCard('What are the latest advances in robotics?')">
+          <div class="tc-num">07</div>
+          <div class="tc-icon"><i class="fa-solid fa-robot"></i></div>
+          <h3>Robotics</h3>
+          <p>Autonomous systems, Boston Dynamics, industrial automation and ROS.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div class="tcard reveal d4" onclick="quickAskFromCard('What are the latest trends in web development?')">
+          <div class="tc-num">08</div>
+          <div class="tc-icon"><i class="fa-brands fa-html5"></i></div>
+          <h3>Web Development</h3>
+          <p>React, Next.js, WebAssembly, serverless and edge computing.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div class="tcard reveal d1" onclick="quickAskFromCard('What is the difference between software and hardware?')">
+          <div class="tc-num">09</div>
+          <div class="tc-icon"><i class="fa-solid fa-microchip"></i></div>
+          <h3>Software & Hardware</h3>
+          <p>OS internals, firmware, embedded systems, SoC design and drivers.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+        <div class="tcard reveal d2" onclick="quickAskFromCard('Explain Bitcoin, Ethereum, blockchain and how cryptocurrency works')">
+          <div class="tc-num">10</div>
+          <div class="tc-icon"><i class="fa-solid fa-bitcoin-sign"></i></div>
+          <h3>Cryptocurrency</h3>
+          <p>Bitcoin, Ethereum, DeFi, NFTs, blockchain, wallets, smart contracts & Web3.</p>
+          <div class="tc-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- FOOTER -->
+  <footer id="footer">
+    <div class="container">
+      <div class="ft-grid">
+        <div class="ft-brand">
+          <div class="ft-logo"><i class="fa-solid fa-microchip"></i> Twin <strong>AI</strong></div>
+          <p>A futuristic AI assistant dedicated to all things technology. Ask, learn, explore.</p>
+          <div class="ft-socials">
+            <a href="#"><i class="fa-brands fa-github"></i></a>
+            <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#"><i class="fa-brands fa-discord"></i></a>
+            <a href="#"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="ft-col">
+          <h4>Navigate</h4>
+          <a href="#hero">Home</a>
+          <a href="#chatbox">Chat</a>
+          <a href="#about">About</a>
+          <a href="#topics">Topics</a>
+        </div>
+        <div class="ft-col">
+          <h4>Technology</h4>
+          <a href="#" onclick="quickAskFromCard('Latest AI news');return false;">Artificial Intelligence</a>
+          <a href="#" onclick="quickAskFromCard('Cybersecurity basics');return false;">Cybersecurity</a>
+          <a href="#" onclick="quickAskFromCard('Best programming languages 2025');return false;">Coding</a>
+          <a href="#" onclick="quickAskFromCard('Gaming PC builds 2025');return false;">Gaming</a>
+          <a href="#" onclick="quickAskFromCard('Explain Bitcoin and blockchain technology');return false;">Cryptocurrency</a>
+        </div>
+        <div class="ft-col">
+          <h4>Contact</h4>
+          <a href="mailto:info@engjellai.com"><i class="fa-solid fa-envelope"></i> info@engjellai.com</a>
+          <a href="#"><i class="fa-solid fa-globe"></i> engjellai.com</a>
+          <a href="#"><i class="fa-brands fa-discord"></i> Join Discord</a>
+        </div>
+      </div>
+      <div class="ft-bottom">
+        <p>© 2025 <strong>Twin AI</strong>. All rights reserved. Built for the tech community.</p>
+        <p>Powered by <strong>Advanced AI Technology</strong></p>
+      </div>
+    </div>
+  </footer>
+ 
+  <script src="script.js"></script>
+  <script>
+    // Auth guard — redirect to sign in if not logged in
+    (function(){
+      if(!localStorage.getItem('engjell_user')){
+        window.location.href = 'signin.html';
+      }
+    })();
+  </script>
+</body>
+</html>
+ 
